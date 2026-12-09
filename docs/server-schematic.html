@@ -1,0 +1,275 @@
+<title>Decky Server Schematic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE work: a build sheet to solder from
+   IDEA an engineering schematic sheet with a title block, like a real KiCad print
+   PICTURE the full circuit: 5V in, NodeMCU #1 with OLED, DHT11, LEDs, fan driver, NodeMCU #2
+   COLOUR white paper, black ink, red = +5V, blue = +3V3, grey grid
+   TYPE Inter Tight display + Inter text, IBM Plex Mono for pins
+   LAYOUT title + key facts, schematic full width, then pin table beside parts list, then build order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#111111,#e7eaec);--mute:light-dark(#5b6066,#98a0a6);--line:light-dark(#d9dde0,#2a3035);--grid:light-dark(#eef1f3,#181c1f);--v5:light-dark(#d1261b,#ff6a5c);--v3:light-dark(#1769b8,#7cc0ff);--panel:light-dark(#f6f7f8,#171b1e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:700 clamp(32px,4.4vw,46px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+h2{font:700 22px/1.2 "Inter Tight",sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+.lede{max-width:68ch;color:var(--mute);margin:0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px}
+.facts b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.facts span{font-size:13px;color:var(--mute)}
+.sheet{margin-top:22px;border:1.5px solid var(--ink);overflow-x:auto;background:var(--bg)}
+.sheet svg{display:block;width:100%;min-width:1000px;height:auto}
+svg text{font-family:"IBM Plex Mono",monospace;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1.5px solid var(--ink);padding:6px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td.m{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.r{color:var(--v5);font-weight:600}.b{color:var(--v3);font-weight:600}
+ol{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 40px}
+li{padding-left:4px}
+li b{font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}ol{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}.facts b{font-size:20px}}
+</style>
+
+<div class="band">
+  <div class="head">
+    <div>
+      <h1>Decky Server wiring</h1>
+      <p class="lede">Every usable pin on both NodeMCUs now does a job. The Jetson Orin Nano runs the local model. NodeMCU #1 is the display board: OLED, DHT11, fan, two buttons, the "AI thinking" light and a light sensor. NodeMCU #2 is the watcher: an order counter, three status LEDs, a buzzer, a mute button and a 5V rail monitor. One 19V adapter powers everything. Only RX/TX stay free on each board, because USB flashing needs them.</p>
+    </div>
+    <div class="facts">
+      <div><b>19V</b><span>one adapter</span></div>
+      <div><b>~30W</b><span>peak draw</span></div>
+      <div><b>18</b><span>signal wires</span></div>
+    </div>
+  </div>
+  <div class="sheet"><svg id="s" viewBox="0 0 1200 1250" role="img" aria-label="Decky Server dual-board schematic"></svg></div>
+  <p class="note">Scroll sideways on a phone. Orange = 19V, red = +5V, blue = +3V3. Every ⏚ symbol is the same ground: join them all.</p>
+</div>
+
+<div class="band">
+  <div class="cols">
+    <div>
+      <h2>Pin map</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Board</th><th>Pin</th><th>Goes to</th><th>Through</th></tr></thead>
+        <tbody>
+          <tr><td class="m">#1</td><td class="m">D1</td><td>OLED SCL</td><td>direct</td></tr>
+          <tr><td class="m">#1</td><td class="m">D2</td><td>OLED SDA</td><td>direct</td></tr>
+          <tr><td class="m">#1</td><td class="m">D6</td><td>DHT11 OUT</td><td>pull-up on module</td></tr>
+          <tr><td class="m">#1</td><td class="m">D5</td><td>2N2222 base (fan)</td><td>1k, 10k to ground</td></tr>
+          <tr><td class="m">#1</td><td class="m">D3</td><td>PAGE button to G</td><td>built-in pull-up · not held at power-on</td></tr>
+          <tr><td class="m">#1</td><td class="m">D0</td><td>ASK button to 3V3</td><td>built-in pull-down</td></tr>
+          <tr><td class="m">#1</td><td class="m">D8</td><td>Blue LED, AI thinking</td><td>220Ω · also keeps D8 low at boot</td></tr>
+          <tr><td class="m">#1</td><td class="m">A0</td><td>LDR + 10k divider</td><td>dims the OLED at night</td></tr>
+          <tr><td class="m">#1</td><td class="m">D4</td><td>link TX → #2 D7</td><td>1k</td></tr>
+          <tr><td class="m">#1</td><td class="m">D7</td><td>link RX ← #2 D4</td><td>1k</td></tr>
+          <tr><td class="m">#2</td><td class="m">D1</td><td>TM1637 CLK</td><td>orders today</td></tr>
+          <tr><td class="m">#2</td><td class="m">D2</td><td>TM1637 DIO</td><td>direct</td></tr>
+          <tr><td class="m">#2</td><td class="m">D5</td><td>Green LED</td><td>220Ω</td></tr>
+          <tr><td class="m">#2</td><td class="m">D6</td><td>Red LED</td><td>220Ω</td></tr>
+          <tr><td class="m">#2</td><td class="m">D0</td><td>Yellow LED, new order</td><td>220Ω</td></tr>
+          <tr><td class="m">#2</td><td class="m">D8</td><td>Buzzer module S</td><td>module input holds it low</td></tr>
+          <tr><td class="m">#2</td><td class="m">D3</td><td>MUTE button to G</td><td>built-in pull-up</td></tr>
+          <tr><td class="m">#2</td><td class="m">A0</td><td>5V rail via 10k/10k</td><td>reads ~2.5V when healthy</td></tr>
+          <tr><td class="m">#2</td><td class="m">D4</td><td>link TX → #1 D7</td><td>1k</td></tr>
+          <tr><td class="m">#2</td><td class="m">D7</td><td>link RX ← #1 D4</td><td>1k</td></tr>
+          <tr><td class="m">both</td><td class="m r">VIN</td><td>+5V bus</td><td>direct</td></tr>
+          <tr><td class="m">both</td><td class="m">RX TX</td><td>left free</td><td>USB flashing and logs</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">D3, D4 and D8 are boot pins. Each one is wired so it sits at the right level at power-on: D3 and D4 high, D8 low. Don't hold PAGE or MUTE while plugging in, or that board starts in flash mode.</p>
+    </div>
+    <div>
+      <h2>Parts</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Qty</th><th>Part</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="m">3</td><td>NodeMCU ESP8266</td><td>2 Jumia + your spare</td></tr>
+          <tr><td class="m">1</td><td>0.91" OLED 128×32</td><td>I²C</td></tr>
+          <tr><td class="m">1</td><td>DHT11 module</td><td>Jumia</td></tr>
+          <tr><td class="m">1</td><td>TM1637 4-digit display</td><td>order counter</td></tr>
+          <tr><td class="m">1</td><td>Active buzzer module</td><td>3 pins</td></tr>
+          <tr><td class="m">3</td><td>Tactile button 6mm</td><td>PAGE, ASK, MUTE</td></tr>
+          <tr><td class="m">1</td><td>LDR 5mm</td><td>light sensor</td></tr>
+          <tr><td class="m">1</td><td>40mm or Pi case fan, 5V</td><td>in Neriko basket</td></tr>
+          <tr><td class="m">2</td><td>2N2222 NPN</td><td>fan switch, 1 spare</td></tr>
+          <tr><td class="m">2</td><td>1N4007 diode</td><td>1 spare</td></tr>
+          <tr><td class="m">5</td><td>5mm LED</td><td>green, red, yellow, blue, + spare</td></tr>
+          <tr><td class="m">5</td><td>220Ω</td><td>LEDs</td></tr>
+          <tr><td class="m">3</td><td>1k</td><td>fan base, 2 link wires</td></tr>
+          <tr><td class="m">4</td><td>10k</td><td>fan, LDR, 2 rail monitor</td></tr>
+          <tr><td class="m">1</td><td>470µF capacitor</td><td>across 5V</td></tr>
+          <tr><td class="m">1</td><td>MP1584EN buck</td><td>19V → 5V</td></tr>
+          <tr><td class="m">1</td><td>Jetson Orin Nano Super</td><td>not stocked locally</td></tr>
+          <tr><td class="m">1</td><td>DC barrel Y-splitter</td><td>5.5×2.5mm</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Build order</h2>
+  <ol>
+    <li><b>Set the buck before anything touches it.</b> Feed it 19V from the splitter, turn its screw until the meter reads 5.0V on the output. Then solder the output to a perfboard strip with the 470µF cap across it (stripe/− to GND).</li>
+    <li><b>Both NodeMCUs on the bus.</b> VIN to +5V, G to GND on each. Plug in: both blue LEDs blink. Unplug.</li>
+    <li><b>Fan driver on #1.</b> S8050 flat face toward you: E to GND, B to the 1k from D5, C to fan −. 10k from B to E. Fan + to +5V. Diode across the fan, stripe on +5V.</li>
+    <li><b>OLED and DHT11 on #1, off 3V.</b> Never 5V on these two. SCL to D1, SDA to D2, DHT11 OUT to D6.</li>
+    <li><b>LEDs, buttons, extras.</b> LEDs: long leg to the 220Ω, short leg to G. #2: green D5, red D6, yellow D0, TM1637 on D1/D2, buzzer S on D8, MUTE on D3. #1: blue D8, PAGE on D3 to G, ASK on D0 to 3V3, LDR on A0.</li>
+    <li><b>Serial link, crossed.</b> #1 D4 → 1k → #2 D7, and #2 D4 → 1k → #1 D7. The 1k resistors protect a board that is powered while the other is off or flashing.</li>
+    <li><b>Check before power.</b> Meter on beep: +5V to GND must not beep, and D4 to D4 must not beep (if it does, the link is straight, not crossed).</li>
+    <li><b>Flash each board over its own USB.</b> The adapter can stay plugged in. Flash #2 first, then #1, and watch the OLED for "link ok".</li>
+    <li><b>Jetson last.</b> SSD in, JetPack flashed, Ollama installed. It joins the same Wi-Fi; the NodeMCUs find it by name and send questions to it over HTTP.</li>
+  </ol>
+  <p class="note">D5 on #1 floats for a moment at boot, so the 10k keeps the fan off until the firmware drives it. The fan switches on above 38°C and off below 34°C. Both boards print boot noise on D4 for a moment; the link protocol ignores lines that don't start with @.</p>
+</div>
+
+<script>
+{
+const s=document.getElementById('s');
+const NS='http://www.w3.org/2000/svg';
+const css=getComputedStyle(document.documentElement);
+let out='';
+const C={ink:'var(--ink)',mute:'var(--mute)',v5:'var(--v5)',v3:'var(--v3)',grid:'var(--grid)'};
+const L=(pts,col=C.ink,w=2)=>out+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const T=(x,y,t,a='start',extra='')=>out+=`<text x="${x}" y="${y}" text-anchor="${a}" ${extra}>${t}</text>`;
+const dot=(x,y,col=C.ink)=>out+=`<circle cx="${x}" cy="${y}" r="4" fill="${col}"/>`;
+const box=(x,y,w,h,title,sub)=>{out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--panel)" stroke="${C.ink}" stroke-width="2"/>`;T(x+w/2,y+h/2-(sub?4:-5),title,'middle','font-weight="600"');if(sub)T(x+w/2,y+h/2+16,sub,'middle',`fill="${C.mute}" style="fill:var(--mute)"`)};
+const gnd=(x,y)=>{L([[x,y],[x,y+12]]);L([[x-12,y+12],[x+12,y+12]]);L([[x-8,y+17],[x+8,y+17]]);L([[x-4,y+22],[x+4,y+22]])};
+const flag=(x,y,lab,col,up=true)=>{const d=up?-1:1;L([[x,y],[x,y+d*14]],col);L([[x-12,y+d*14],[x+12,y+d*14]],col,2.5);T(x,y+d*(up?20:30),lab,'middle',`style="fill:${col};font-weight:600"`)};
+const resH=(x1,x2,y,lab)=>{const m=(x1+x2)/2;L([[x1,y],[m-22,y]]);L([[m+22,y],[x2,y]]);out+=`<rect x="${m-22}" y="${y-7}" width="44" height="14" fill="var(--bg)" stroke="${C.ink}" stroke-width="2"/>`;T(m,y-14,lab,'middle')};
+const resV=(x,y1,y2,lab,side=1)=>{const m=(y1+y2)/2;L([[x,y1],[x,m-22]]);L([[x,m+22],[x,y2]]);out+=`<rect x="${x-7}" y="${m-22}" width="14" height="44" fill="var(--bg)" stroke="${C.ink}" stroke-width="2"/>`;T(x+side*14,m+5,lab,side>0?'start':'end')};
+const led=(x,y,col)=>{out+=`<polygon points="${x},${y-11} ${x},${y+11} ${x+20},${y}" fill="${col}" stroke="${C.ink}" stroke-width="2"/>`;L([[x+20,y-11],[x+20,y+11]]);L([[x+8,y-16],[x+16,y-26]],C.ink,1.5);L([[x+15,y-14],[x+23,y-24]],C.ink,1.5)};
+const pin=(x,y,lab,side)=>{L([[x,y],[x+side*16,y]]);T(x-side*8,y+5,lab,side>0?'end':'start','font-weight="600"')};
+
+// grid paper
+const VH=1250;
+for(let x=0;x<=1200;x+=20)out+=`<line x1="${x}" y1="0" x2="${x}" y2="${VH}" stroke="${C.grid}" stroke-width="1"/>`;
+for(let y=0;y<=VH;y+=20)out+=`<line x1="0" y1="${y}" x2="1200" y2="${y}" stroke="${C.grid}" stroke-width="1"/>`;
+const btn=(x,y)=>{L([[x,y],[x+8,y]]);out+=`<circle cx="${x+12}" cy="${y}" r="4" fill="none" stroke="${C.ink}" stroke-width="2"/><circle cx="${x+40}" cy="${y}" r="4" fill="none" stroke="${C.ink}" stroke-width="2"/>`;L([[x+12,y-10],[x+40,y-10]]);L([[x+26,y-10],[x+26,y-18]]);L([[x+44,y],[x+52,y]])};
+const mut=`style="fill:var(--mute)"`;
+
+// --- power in
+const V19='#e8901e';
+box(20,40,100,80,'Adapter','19V');
+box(140,40,70,80,'Buck','19→5V');
+L([[120,60],[140,60]],V19,2.5);
+const BX=230;
+L([[210,80],[BX,80],[BX,740],[274,740]],C.v5,2.5);T(214,72,'+5V','start',`style="fill:var(--v5);font-weight:600"`);
+L([[175,120],[175,140]]);gnd(175,140);
+L([[60,120],[60,880]],V19,2.5);T(52,250,'19V','end',`style="fill:${V19};font-weight:600"`);
+box(20,880,190,130,'Jetson Orin','Nano 8GB · LLM');
+L([[150,1010],[150,1020]]);gnd(150,1020);
+T(20,1062,'Wi-Fi to #1 and #2','start',`${mut} font-size="12"`);
+dot(BX,300,C.v5);L([[BX,300],[170,300],[170,330]],C.v5,2.5);L([[156,330],[184,330]],C.ink,3);out+=`<path d="M156 342 Q170 334 184 342" fill="none" stroke="${C.ink}" stroke-width="3"/>`;L([[170,340],[170,362]]);gnd(170,362);T(150,320,'470µF','end');
+
+// --- NodeMCU #1 : display board
+const ax=290,ay=60,aw=180,ah=560,R=ax+aw;
+box(ax,ay,aw,ah,'NodeMCU #1','display board');
+dot(BX,110,C.v5);L([[BX,110],[ax-16,110]],C.v5,2.5);pin(ax,110,'VIN',-1);
+pin(ax,180,'3V',-1);L([[ax-16,180],[258,180]],C.v3,2.5);flag(258,180,'+3V3',C.v3,false);
+pin(ax,590,'G',-1);L([[ax-16,590],[258,590],[258,600]]);gnd(258,600);
+const P={D1:100,D2:140,D6:230,D5:320,D3:410,D0:450,D8:490,A0:530,D7:570,D4:600};
+for(const k in P)pin(R,P[k],k,1);
+
+// OLED
+const ox=700;
+box(ox,70,170,100,'OLED 0.91"','128×32 I²C');
+L([[R+16,P.D1],[ox-16,P.D1]]);pin(ox,P.D1,'SCL',-1);
+L([[R+16,P.D2],[ox-16,P.D2]]);pin(ox,P.D2,'SDA',-1);
+L([[ox+130,70],[ox+130,56]]);T(ox+130,86,'VCC','middle','font-size="12"');flag(ox+130,56,'+3V3',C.v3);
+L([[ox+150,170],[ox+150,180]]);gnd(ox+150,180);T(ox+150,162,'G','middle','font-size="12"');
+// DHT11
+box(ox,210,170,60,'DHT11','temp + humidity');
+L([[R+16,P.D6],[ox-16,P.D6]]);pin(ox,P.D6,'OUT',-1);
+T(ox-24,P.D6+22,'10k pull-up on module','end',`${mut} font-size="12"`);
+L([[ox+40,210],[ox+40,206]]);flag(ox+40,206,'+3V3',C.v3);
+L([[ox+150,270],[ox+150,280]]);gnd(ox+150,280);
+// fan driver
+const bx=960,by=P.D5,tx=1000;
+resH(R+16,bx,by,'1k');
+dot(920,by);resV(920,by,by+56,'10k',-1);gnd(920,by+56);
+out+=`<circle cx="${tx+8}" cy="${by}" r="28" fill="var(--bg)" stroke="${C.ink}" stroke-width="2"/>`;
+L([[bx,by],[tx,by]]);L([[tx,by-16],[tx,by+16]],C.ink,3);
+L([[tx,by-8],[tx+22,by-26],[tx+22,by-56]]);L([[tx,by+8],[tx+22,by+26],[tx+22,by+60]]);
+out+=`<polygon points="${tx+22},${by+26} ${tx+10},${by+24} ${tx+17},${by+14}" fill="${C.ink}"/>`;
+T(tx+44,by+5,'2N2222');T(tx-4,by+46,'E','end','font-size="12"');T(tx-4,by-38,'C','end','font-size="12"');
+gnd(tx+22,by+60);
+const fx=tx+22,fy=by-110;
+L([[fx,by-56],[fx,fy+26]]);dot(fx,by-56);
+out+=`<circle cx="${fx}" cy="${fy}" r="26" fill="var(--panel)" stroke="${C.ink}" stroke-width="2"/>`;T(fx,fy+5,'M','middle','font-weight="600"');
+T(fx-34,fy+44,'Fan 5V','end');
+L([[fx,fy-26],[fx,fy-56]],C.v5,2.5);dot(fx,fy-56,C.v5);flag(fx,fy-56,'+5V',C.v5);
+const dx=fx+70;
+L([[fx,fy-56],[dx,fy-56],[dx,fy-12]],C.v5,2.5);
+out+=`<polygon points="${dx-12},${fy+12} ${dx+12},${fy+12} ${dx},${fy-10}" fill="var(--bg)" stroke="${C.ink}" stroke-width="2"/>`;L([[dx-12,fy-12],[dx+12,fy-12]],C.ink,3);
+L([[dx,fy+12],[dx,by-56],[fx,by-56]]);
+T(dx+18,fy+5,'1N4007');T(dx+18,fy+24,'stripe up','start',`${mut} font-size="12"`);
+// D3 page button to ground
+L([[R+16,P.D3],[740,P.D3]]);btn(740,P.D3);L([[792,P.D3],[800,P.D3],[800,P.D3+2]]);gnd(800,P.D3+2);T(830,P.D3+5,'PAGE button',`start`,mut);
+// D0 ask button to 3V3
+L([[R+16,P.D0],[740,P.D0]]);btn(740,P.D0);L([[792,P.D0],[890,P.D0]],C.v3,2.5);flag(890,P.D0,'+3V3',C.v3);T(912,P.D0+5,'ASK button (pull-down built in)','start',mut);
+// D8 blue LED
+{const y=P.D8,lx=760;resH(R+16,lx-30,y,'220Ω');L([[lx-30,y],[lx,y]]);led(lx,y,'#2f7de1');L([[lx+20,y],[lx+60,y],[lx+60,y+8]]);gnd(lx+60,y+8);T(lx+84,y+5,'blue · AI thinking','start',mut);}
+// A0 LDR divider
+{const y=P.A0;L([[R+16,y],[700,y]]);dot(700,y);resV(700,y,y+50,'10k',-1);gnd(700,y+50);
+ L([[700,y],[760,y]]);out+=`<rect x="760" y="${y-8}" width="50" height="16" rx="8" fill="var(--bg)" stroke="${C.ink}" stroke-width="2"/>`;L([[772,y-20],[782,y-11]],C.ink,1.5);L([[786,y-20],[796,y-11]],C.ink,1.5);
+ L([[810,y],[1150,y]],C.v3,2.5);flag(1150,y,'+3V3',C.v3,false);T(830,y+22,'LDR · dims the OLED at night','start',`${mut} font-size="12"`);}
+
+// --- NodeMCU #2 : watcher board
+const cx=290,cy=700,cw=180,ch=460,R2=cx+cw;
+box(cx,cy,cw,ch,'NodeMCU #2','watcher board');
+pin(cx,740,'VIN',-1);
+pin(cx,1130,'G',-1);L([[cx-16,1130],[258,1130],[258,1140]]);gnd(258,1140);
+const Q={D7:740,D4:780,D1:830,D2:870,D5:920,D6:960,D0:1000,D8:1040,D3:1080,A0:1120};
+for(const k in Q)pin(R2,Q[k],k,1);
+
+// serial link
+const k1=600,k2=660;
+L([[R+16,P.D4],[k1,P.D4],[k1,Q.D7],[R2+16,Q.D7]]);
+L([[R+16,P.D7],[k2,P.D7],[k2,Q.D4],[R2+16,Q.D4]]);
+resV(k1,P.D4,Q.D7,'1k',-1);resV(k2,P.D7,Q.D4,'1k',1);
+T(720,640,'serial link','start','font-weight="600"');
+T(720,660,'#1 D4 TX → #2 D7 RX · #2 D4 TX → #1 D7 RX','start',`${mut} font-size="12"`);
+T(720,678,'115200 baud, ground shared via the bus','start',`${mut} font-size="12"`);
+
+// TM1637 order counter
+const tx2=760;
+box(tx2,810,170,80,'TM1637','');T(984,855,'4-digit · orders today','start',mut);
+L([[R2+16,Q.D1],[tx2-16,Q.D1]]);pin(tx2,Q.D1,'CLK',-1);
+L([[R2+16,Q.D2],[tx2-16,Q.D2]]);pin(tx2,Q.D2,'DIO',-1);
+L([[tx2+130,810],[tx2+130,800]]);flag(tx2+130,800,'+3V3',C.v3);
+L([[tx2+170,850],[960,850],[960,858]]);gnd(960,858);
+// LEDs
+for(const [k,col,name] of [['D5','#22b04b','green · all sites up'],['D6','#e23a2e','red · a site is down'],['D0','#e8b51e','yellow · new order']]){
+ const y=Q[k],lx=760;resH(R2+16,lx-30,y,'220Ω');L([[lx-30,y],[lx,y]]);led(lx,y,col);L([[lx+20,y],[lx+60,y],[lx+60,y+8]]);gnd(lx+60,y+8);T(lx+84,y+5,name,'start',mut);
+}
+// buzzer module
+box(880,1022,130,36,'Buzzer','');
+L([[R2+16,Q.D8],[864,Q.D8]]);pin(880,Q.D8,'S',-1);
+T(1024,1045,'active · + 3V3, − G','start',`${mut} font-size="12"`);
+// D3 mute button
+L([[R2+16,Q.D3],[740,Q.D3]]);btn(740,Q.D3);L([[792,Q.D3],[800,Q.D3],[800,Q.D3+2]]);gnd(800,Q.D3+2);T(830,Q.D3+5,'MUTE / ack button','start',mut);
+// A0 rail monitor
+{const y=Q.A0;L([[R2+16,y],[700,y]]);dot(700,y);resV(700,y,y+60,'10k',-1);gnd(700,y+60);resH(700,840,y,'10k');L([[840,y],[860,y]],C.v5,2.5);flag(860,y,'+5V',C.v5,false);T(884,y+5,'5V rail monitor','start',mut);}
+
+// title block
+const tbx=900,tby=1160;
+out+=`<rect x="${tbx}" y="${tby}" width="280" height="80" fill="var(--bg)" stroke="${C.ink}" stroke-width="2"/>`;
+L([[tbx,tby+30],[tbx+280,tby+30]]);L([[tbx+170,tby+30],[tbx+170,tby+80]]);
+T(tbx+12,tby+21,'DECKY SERVER · every pin','start','font-weight="600"');
+T(tbx+12,tby+52,'Rev D','start');T(tbx+12,tby+70,'2026-11-30','start',`${mut} font-size="12"`);
+T(tbx+182,tby+52,'Sheet 1/1','start');T(tbx+182,tby+70,'~/decky','start',`${mut} font-size="12"`);
+
+s.innerHTML=out;
+}
+</script>

@@ -1,0 +1,384 @@
+<title>Decky Pocket</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column; schematic + perfboard drawings break wide inside scroll boxes. Engineering-sheet feel: paper, ink, copper. */
+:root{
+  --paper:#f3f4f1; --sheet:#fbfbf9; --ink:#1d2733; --muted:#5d6874; --rule:#d5d9d6;
+  --copper:#b8642a; --wire:#2b5a8a; --gnd:#3d4a57; --pwr:#b03a3a; --fade:#a8b0b8;
+  --board:#d9a26a; --boardhole:#8a5a30; --chip:#1f2328;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#12171d; --sheet:#171d24; --ink:#e4e8ec; --muted:#97a2ad; --rule:#2c353f;
+  --copper:#e08a4c; --wire:#6fa8de; --gnd:#9aa7b4; --pwr:#e57373; --fade:#4a5560;
+  --board:#7a5232; --boardhole:#3b2714; --chip:#0b0d10; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12171d; --sheet:#171d24; --ink:#e4e8ec; --muted:#97a2ad; --rule:#2c353f;
+  --copper:#e08a4c; --wire:#6fa8de; --gnd:#9aa7b4; --pwr:#e57373; --fade:#4a5560;
+  --board:#7a5232; --boardhole:#3b2714; --chip:#0b0d10; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--copper)}
+h1{font-family:var(--display);font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:24px;margin:0 0 12px;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.lede{color:var(--muted);font-size:17px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;overflow-x:auto}
+.sheet svg{display:block;width:100%;height:auto}
+#sch{min-width:860px}
+#pcb{min-width:560px}
+.titleblock{display:grid;grid-template-columns:repeat(4,auto);border-top:1px solid var(--rule);font-family:var(--mono);font-size:12px;min-width:860px}
+.titleblock div{padding:8px 12px;border-right:1px solid var(--rule)}
+.titleblock div:last-child{border-right:0}
+.titleblock b{display:block;color:var(--muted);font-weight:400;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.m{font-family:var(--mono);white-space:nowrap}
+.tbl{overflow-x:auto}
+.chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid currentColor}
+.ok{color:var(--wire)} .warn{color:var(--copper)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.grid2>*{min-width:0}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:68ch}
+code{font-family:var(--mono);font-size:.9em;background:var(--sheet);border:1px solid var(--rule);padding:0 4px;border-radius:3px}
+.oled{background:#05080a;color:#7fd3ff;font-family:var(--mono);font-size:13px;line-height:1.25;padding:12px 14px;border-radius:4px;white-space:pre;overflow-x:auto;border:6px solid var(--chip)}
+.note{border-left:3px solid var(--copper);padding:4px 0 4px 14px;color:var(--muted);max-width:68ch}
+svg text{font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Rev D · ESP8266 NodeMCU (LoLin V3) · 5×7 cm perfboard · 3 buttons · buzzer</span>
+  <h1>Decky Pocket</h1>
+  <p class="lede">Screen, three buttons and the buzz motor on the small board; the NodeMCU sits underneath, back to back. 8 wires go to the board, 3 jumpers go straight to the motor module, and 2 wires (3 for a module) go to the new buzzer on D0. It drives your Mac through deck.py, over USB or Wi-Fi.</p>
+</header>
+
+<section>
+  <h2>Schematic</h2>
+  <div class="sheet">
+    <svg id="sch" viewBox="0 0 1000 600" role="img" aria-label="Schematic: NodeMCU wired to OLED, three buttons and vibration motor"></svg>
+    <div class="titleblock">
+      <div><b>Sheet</b>1 of 1 · Rev C</div><div><b>Logic</b>3.3 V only</div><div><b>Bus</b>I²C 0x3C · D1 SCL / D2 SDA</div><div><b>Date</b>2026-11-28</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Perfboard layout</h2>
+  <div class="sheet"><svg id="pcb" viewBox="0 0 440 372" role="img" aria-label="Top view of the 5 by 7 cm perfboard: OLED on column J, motor bottom-left, three buttons along the bottom, wire pads on row 1"></svg></div>
+  <p class="note" style="margin-top:12px">Top view, matching your latest photo: A→X left to right, rows 01→18 top to bottom. The 8 wires from the NodeMCU land on row 01 (F, G, H, I, K, L, M, X). No trails cross, so every run can be bare solder or bare wire. Runs that pass under the OLED go on the solder side. The motor has no runs on the board: 3 female-to-female jumpers go from its header to D8, 3V3 and G on the NodeMCU.</p>
+</section>
+
+<section id="carrier">
+  <h2>Carrier board &amp; hookup</h2>
+  <p style="margin-bottom:12px">The second 5×7 board holds the NodeMCU. Every lead from the display board lands on <b>row 03</b>, on the pad right above its NodeMCU pin, joined to that pin with a solder bridge. Only the D-pin row is used.</p>
+  <div class="sheet"><svg id="car" viewBox="0 0 940 360" role="img" aria-label="Carrier board seen from the NodeMCU side and from the solder side, with lead landing pads"></svg></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="tbl"><table style="min-width:0">
+      <thead><tr><th>Lead from</th><th>Signal</th><th>NodeMCU pin</th><th>Carrier pad</th></tr></thead>
+      <tbody>
+        <tr><td class="m">display F1</td><td>GND (OLED)</td><td class="m">G</td><td class="m">L3</td></tr>
+        <tr><td class="m">display G1</td><td>3V3 (OLED)</td><td class="m">3V</td><td class="m">K3</td></tr>
+        <tr><td class="m">display H1</td><td>SCL</td><td class="m">D1</td><td class="m">G3</td></tr>
+        <tr><td class="m">display I1</td><td>SDA</td><td class="m">D2</td><td class="m">H3</td></tr>
+        <tr><td class="m">display K1</td><td>◀ left button</td><td class="m">D7</td><td class="m">O3</td></tr>
+        <tr><td class="m">display L1</td><td>● middle button</td><td class="m">D6</td><td class="m">N3</td></tr>
+        <tr><td class="m">display M1</td><td>▶ right button</td><td class="m">D5</td><td class="m">M3</td></tr>
+        <tr><td class="m">display X1</td><td>GND (button rail)</td><td class="m">G</td><td class="m">S3</td></tr>
+        <tr><td class="m">motor IN</td><td>buzz</td><td class="m">D8</td><td class="m">P3</td></tr>
+        <tr><td class="m">motor VCC</td><td>3V3</td><td class="m">3V</td><td class="m">T3</td></tr>
+        <tr><td class="m">motor GND</td><td>GND</td><td class="m">G</td><td class="m">S2 (bridged to S3)</td></tr>
+        <tr><td class="m">buzzer +</td><td>sound (via 100 Ω)</td><td class="m">D0</td><td class="m">direct to pin stub</td></tr>
+        <tr><td class="m">buzzer −</td><td>GND</td><td class="m">G (top row, by A0)</td><td class="m">direct to pin stub</td></tr>
+      </tbody>
+    </table></div>
+    <div>
+      <h2 style="font-size:19px">Stack, side view</h2>
+      <div class="sheet"><svg id="stack" viewBox="0 0 480 190" role="img" aria-label="Side view of the two-board stack"></svg></div>
+      <ol style="margin-top:14px">
+        <li>The LoLin's pin rows are <b>11 holes apart</b> (1.1″). Set the NodeMCU on the board and count before you solder headers.</li>
+        <li>Pins F→T on rows 04 and 15, with the USB port hanging off the X edge.</li>
+        <li>Test everything with the boards open. Then tape over both solder sides, fold the leads in a zigzag and screw the corners together.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Pin map</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>Part pin</th><th>NodeMCU</th><th>GPIO</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>OLED 0.91″ 128×32</td><td class="m">SDA / SCL</td><td class="m">D2 / D1</td><td class="m">4 / 5</td><td>Default I²C pins. VCC → 3V3, GND → G. Header order on yours, top to bottom: SDA, SCL, VCC, GND.</td></tr>
+      <tr><td>Left button ◀</td><td class="m">leg A</td><td class="m">D7</td><td class="m">13</td><td>Internal pull-up. Diagonal leg → GND rail.</td></tr>
+      <tr><td>Middle button ●</td><td class="m">leg A</td><td class="m">D6</td><td class="m">12</td><td>Internal pull-up.</td></tr>
+      <tr><td>Right button ▶</td><td class="m">leg A</td><td class="m">D5</td><td class="m">14</td><td>Internal pull-up.</td></tr>
+      <tr><td>Vibration module</td><td class="m">IN</td><td class="m">D8</td><td class="m">15</td><td><span class="chip ok">good fit</span> D8 is held low at boot, so no buzz on power-up. Direct jumpers: IN → D8, VCC → 3V3, GND → G. The module is mounted face-down, so read the pin order off its label before plugging in.</td></tr>
+      <tr><td>Power</td><td class="m">rails</td><td class="m">3V3, G ×2</td><td class="m">—</td><td>The NodeMCU has 3× 3V3 and 4× G pins. Use one G for the screen, one for the button rail, and one 3V3 + G for the motor.</td></tr>
+      <tr><td>Buzzer (passive)</td><td class="m">+ / S</td><td class="m">D0</td><td class="m">16</td><td><span class="chip ok">good fit</span> D0 is not a boot pin, and it plays tones through <code>tone()</code>. A bare 2-pin buzzer: + via 100 Ω → D0, − → G. A 3-pin module: S → D0, + → 3V3, − → G. Use the top-row G and 3V3 near A0: they're free.</td></tr>
+      <tr><td>Free</td><td class="m">—</td><td class="m">A0, D3, D4, RX, TX</td><td class="m"></td><td>A0 is still free for a mic module (loudness and claps only). RX/TX stay free for USB to the Mac.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="grid2">
+  <div>
+    <h2>Three-button controls</h2>
+    <p style="margin-bottom:12px">Tap and hold give each button two jobs, which covers everything the old joystick did. Decky's 20 × 4 screen fits the OLED (21 × 4), and <code>deck.py</code> finds the LoLin's CH340 as <code>/dev/cu.usbserial-*</code> like the Uno.</p>
+    <div class="oled">▶ Music
+  Focus
+  Claude
+  Coach</div>
+    <div class="tbl" style="margin-top:12px"><table style="min-width:0">
+      <thead><tr><th>Button</th><th>Tap</th><th>Hold ½ s</th></tr></thead>
+      <tbody>
+        <tr><td>◀ Left</td><td>up <span class="m">@KU</span></td><td>back / left <span class="m">@KL</span></td></tr>
+        <tr><td>● Middle</td><td>select <span class="m">@KC</span></td><td>hold <span class="m">@KH</span></td></tr>
+        <tr><td>▶ Right</td><td>down <span class="m">@KD</span></td><td>right <span class="m">@KR</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2>Before you solder</h2>
+    <ol>
+      <li><b>Check which side the copper is on.</b> In the photo the OLED and buttons sit on the copper-pad side. If the other side is bare, move them there and solder on the pads.</li>
+      <li>Buttons: wire across the diagonal legs, so you get a switched pair whichever way each one is turned.</li>
+      <li>NodeMCU goes underneath, back to back, on double-sided foam tape with the USB port at an edge. Solder the 9 wires to its header pins, or use female jumpers so you can pull it off.</li>
+      <li>Leave the motor module on its header so it can be swapped.</li>
+      <li>Test on a breadboard first: flash an I²C scanner and confirm <code>0x3C</code> shows up.</li>
+    </ol>
+    <p class="note" style="margin-top:14px">Going cordless later: 1S LiPo → TP4056 (with protection) → slide switch → an MCP1700 or HT7333 3.3 V regulator into the <b>3V3</b> pin. Don't feed a LiPo into VIN: the board's regulator drops too much voltage to stay stable.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Pocket apps (v3)</h2>
+  <ul>
+    <li><b>Music</b>: Spotify play/skip, Mac volume.</li>
+    <li><b>Focus</b>: Pomodoro with chimes and buzz patterns.</li>
+    <li><b>Claude</b>: a morning brief at 06:30 (alarm buzz and chime), plus clipboard helpers.</li>
+    <li><b>Coach</b>: day (water, moves, plan), study (exam countdowns, quiz cards), fitness (7-min workout, run timer), trading (demo-only checks).</li>
+    <li><b>Brightness, Quick actions, Notifications</b>.</li>
+    <li><b>Face</b>: after 5 idle minutes, animated eyes and a little stick person (on Music, just the person in the corner).</li>
+  </ul>
+</section>
+</div>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+function mk(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const C=v=>`var(--${v})`;
+
+/* ---------- Schematic ---------- */
+const s=document.getElementById("sch");
+const line=(x1,y1,x2,y2,c="wire",w=2)=>mk(s,"line",{x1,y1,x2,y2,stroke:C(c),"stroke-width":w,"stroke-linecap":"round"});
+const dot=(x,y,c="wire")=>mk(s,"circle",{cx:x,cy:y,r:3.5,fill:C(c)});
+const txt=(x,y,t,o={})=>mk(s,"text",Object.assign({x,y,fill:C("ink"),"font-size":12,"dominant-baseline":"middle"},o),t);
+function flag(x,y,name,dir,c){
+  const w=name.length*7.6+18,h=18,x2=x+dir*w;
+  const pts=`${x},${y} ${x+dir*8},${y-h/2} ${x2},${y-h/2} ${x2},${y+h/2} ${x+dir*8},${y+h/2}`;
+  mk(s,"polygon",{points:pts,fill:"none",stroke:C(c),"stroke-width":1.5});
+  txt(dir>0?x+12:x2+8,y+1,name,{fill:C(c),"font-size":11,"font-weight":600});
+}
+function gnd(x,y){line(x,y,x,y+8,"gnd");line(x-10,y+8,x+10,y+8,"gnd");line(x-6,y+12,x+6,y+12,"gnd");line(x-2,y+16,x+2,y+16,"gnd")}
+function box(x,y,w,h,title,sub){
+  mk(s,"rect",{x,y,width:w,height:h,rx:3,fill:C("sheet"),stroke:C("ink"),"stroke-width":1.6});
+  txt(x+w/2,y-14,title,{"text-anchor":"middle","font-weight":600,"font-size":13});
+  if(sub)txt(x+w/2,y+h+14,sub,{"text-anchor":"middle",fill:C("muted"),"font-size":10.5});
+}
+box(380,70,200,430,"U1 NodeMCU ESP8266","LoLin V3 · CH340 · micro-USB · mounted underneath");
+txt(480,285,"ESP-12E",{"text-anchor":"middle",fill:C("muted"),"font-size":13});
+const R=[["D0",100,1],["D1",130,1],["D2",160,1],["D3",190,0],["D4",220,0],["3V3",250,0],["G",280,0],["D5",310,1],["D6",340,1],["D7",370,1],["D8",400,1],["RX",430,0],["TX",460,0]];
+R.forEach(([n,y,u])=>{line(580,y,610,y,u?"ink":"fade",1.6);txt(572,y,n,{"text-anchor":"end",fill:C(u?"ink":"fade"),"font-size":11.5})});
+const L=[["A0",100,0],["RSV",130,0],["RSV",160,0],["SD3",190,0],["SD2",220,0],["3V3",250,1],["G",280,1],["EN",310,0],["RST",340,0],["G",370,1],["VIN",400,0],["3V3",430,0],["G",460,0]];
+L.forEach(([n,y,u])=>{line(350,y,380,y,u?"ink":"fade",1.6);txt(388,y,n,{fill:C(u?"ink":"fade"),"font-size":11.5})});
+txt(616,220,"onboard LED",{fill:C("fade"),"font-size":10});
+txt(616,445,"USB serial",{fill:C("fade"),"font-size":10});
+line(350,250,330,250,"pwr");flag(330,250,"3V3",-1,"pwr");
+line(350,280,330,280,"gnd");flag(330,280,"GND",-1,"gnd");
+line(350,370,330,370,"gnd");flag(330,370,"GND_BTN",-1,"gnd");
+txt(250,395,"2nd G pin feeds the button rail",{fill:C("muted"),"font-size":10,"text-anchor":"middle"});
+// OLED
+box(780,112,120,66,"DS1 OLED 0.91″","SSD1306 · I²C 0x3C");
+txt(788,130,"SCL",{"font-size":11});txt(788,160,"SDA",{"font-size":11});
+txt(892,130,"VCC",{"font-size":11,"text-anchor":"end"});txt(892,160,"GND",{"font-size":11,"text-anchor":"end"});
+line(610,130,780,130);line(610,160,780,160);
+txt(690,122,"SCL",{fill:C("wire"),"font-size":10,"text-anchor":"middle"});
+txt(690,152,"SDA",{fill:C("wire"),"font-size":10,"text-anchor":"middle"});
+line(900,130,920,130,"pwr");flag(920,130,"3V3",1,"pwr");
+line(900,160,920,160,"gnd");flag(920,160,"GND",1,"gnd");
+// Buttons
+const B=[["D5",310,"SW3 ▶ RIGHT"],["D6",340,"SW2 ● MIDDLE"],["D7",370,"SW1 ◀ LEFT"]];
+B.forEach(([p,y,lab])=>{
+  line(610,y,660,y);
+  mk(s,"circle",{cx:664,cy:y,r:3.5,fill:"none",stroke:C("ink"),"stroke-width":1.5});
+  mk(s,"circle",{cx:700,cy:y,r:3.5,fill:"none",stroke:C("ink"),"stroke-width":1.5});
+  line(666,y-3,700,y-12,"ink",1.6);
+  line(704,y,760,y,"gnd");dot(760,y,"gnd");
+  txt(772,y,lab,{"font-size":11,fill:C("muted")});
+});
+line(760,310,760,385,"gnd");gnd(760,385);
+txt(790,410,"= GND_BTN",{fill:C("gnd"),"font-size":10.5});
+txt(640,290,"pull-ups: internal (INPUT_PULLUP)",{fill:C("muted"),"font-size":10});
+// Motor
+line(610,400,630,400);flag(630,400,"MOTOR",1,"wire");
+box(800,450,130,96,"M1 Vibration module","coin motor + driver");
+[["IN",472,"wire","MOTOR"],["VCC",498,"pwr","3V3"],["GND",524,"gnd","GND"]].forEach(([n,y,c,f])=>{
+  txt(808,y,n,{"font-size":11});line(800,y,780,y,c);flag(780,y,f,-1,c);
+});
+// Buzzer
+line(610,100,630,100);flag(630,100,"BUZZ",1,"wire");
+box(60,440,120,70,"BZ1 Passive buzzer","+ via 100 Ω · or 3-pin module");
+[["+",462,"wire","BUZZ"],["−",488,"gnd","GND"]].forEach(([n,y,c,f])=>{
+  txt(170,y,n,{"font-size":13,"text-anchor":"end"});line(180,y,200,y,c);flag(200,y,f,1,c);
+});
+const lg=[["wire","signal"],["pwr","3V3 power"],["gnd","ground"],["fade","unused"]];
+lg.forEach(([c,n],i)=>{line(40+i*110,570,64+i*110,570,c,3);txt(72+i*110,570,n,{"font-size":11,fill:C("muted")})});
+txt(40,548,"Same-name flags are connected.",{"font-size":11,fill:C("muted")});
+
+/* ---------- Perfboard Rev C: cols A..X left->right, rows 01..18 top->bottom ---------- */
+const p=document.getElementById("pcb");
+const P=(t,a,x)=>mk(p,t,a,x);
+const OX=60,OY=78,G=14;
+const X=c=>OX+c*G, Y=r=>OY+(r-1)*G;           // c: 0=A..23=X, r: 1..18
+const col=c=>String.fromCharCode(65+c);
+P("rect",{x:X(-1)+2,y:Y(0)+2,width:G*25-4,height:G*19-4,rx:6,fill:C("board")});
+for(let r=1;r<=18;r++)for(let c=0;c<24;c++)P("circle",{cx:X(c),cy:Y(r),r:2.4,fill:C("boardhole")});
+for(let c=0;c<24;c++)P("text",{x:X(c),y:Y(0)-6,"text-anchor":"middle",fill:C("muted"),"font-size":8},col(c));
+for(let r=1;r<=18;r+=1)P("text",{x:X(24)+4,y:Y(r)+3,fill:C("muted"),"font-size":7.5},String(r).padStart(2,"0"));
+const path=(pts,c,dash)=>P("polyline",{points:pts.map(([a,b])=>`${X(a)},${Y(b)}`).join(" "),fill:"none",stroke:C(c),"stroke-width":dash?2:3.2,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":dash?"5 4":"none",opacity:.95});
+const lab=(x,y,t,o={})=>P("text",Object.assign({x,y,"dominant-baseline":"middle",fill:C("ink"),"font-size":9},o),t);
+
+// traces first (parts drawn over them = they run on the other face, under the parts)
+path([[5,1],[5,9],[9,9]],"gnd");                 // F1 G   -> OLED GND  (J9)
+path([[6,1],[6,8],[9,8]],"pwr");                 // G1 3V3 -> OLED VCC  (J8)
+path([[7,1],[7,7],[9,7]],"wire");                // H1 D1  -> OLED SCL  (J7)
+path([[8,1],[8,6],[9,6]],"wire");                // I1 D2  -> OLED SDA  (J6)
+path([[12,1],[12,12],[19,12],[19,16]],"wire");   // M1 D5  -> right btn (T16)
+path([[11,1],[11,13],[14,13],[14,16]],"wire");   // L1 D6  -> middle btn (O16)
+path([[10,1],[10,14],[9,14],[9,16]],"wire");     // K1 D7  -> left btn (J16)
+path([[23,1],[23,18],[11,18]],"gnd");            // X1 G   -> button GND rail, row 18
+[11,16,21].forEach(c=>path([[c,18],[c,18]],"gnd"));
+
+// OLED: header col J rows 6-9 (SDA,SCL,VCC,GND), glass to col X
+P("rect",{x:X(8.6),y:Y(5.3),width:G*15,height:G*4.4,rx:3,fill:C("chip"),opacity:.92});
+P("rect",{x:X(10.4),y:Y(5.8),width:G*12.4,height:G*3.4,rx:2,fill:"#05080a",opacity:.95});
+lab(X(16.6),Y(7.5),"OLED 128×32",{"text-anchor":"middle",fill:"#7fd3ff","font-size":9});
+["SDA","SCL","VCC","GND"].forEach((n,i)=>{P("circle",{cx:X(9),cy:Y(6+i),r:2.6,fill:"#d9b25a"});lab(X(9.4),Y(6+i),n,{"font-size":6.5,fill:"#cfd6dc"})});
+// motor module bottom-left, header on col B rows 12-14
+P("rect",{x:X(-0.6),y:Y(10),width:G*8.8,height:G*8.6,rx:5,fill:C("chip"),opacity:.92});
+[12,13,14].forEach(r=>P("circle",{cx:X(1),cy:Y(r),r:3,fill:"#d9b25a"}));
+lab(X(4.4),Y(13),"M1 motor",{"text-anchor":"middle",fill:"#cfd6dc","font-size":9});
+lab(X(4.4),Y(14.3),"jumpers straight",{"text-anchor":"middle",fill:"#9aa7b4","font-size":7});
+lab(X(4.4),Y(15.2),"to NodeMCU",{"text-anchor":"middle",fill:"#9aa7b4","font-size":7});
+// buttons: legs (c-1,16) (c+1,16) (c-1,18) (c+1,18)
+const btns=[[10,"◀ D7"],[15,"● D6"],[20,"▶ D5"]];
+btns.forEach(([c,n])=>{
+  P("rect",{x:X(c-1)-5,y:Y(16)-5,width:G*2+10,height:G*2+10,rx:3,fill:"#2a2f35"});
+  [[c-1,16],[c+1,16],[c-1,18],[c+1,18]].forEach(([a,b])=>P("circle",{cx:X(a),cy:Y(b),r:2.4,fill:"#9aa3ab"}));
+  P("circle",{cx:X(c),cy:Y(17),r:8,fill:"#c43c3c"});
+  lab(X(c),Y(15),n,{"text-anchor":"middle","font-size":8.5,"font-weight":600});
+});
+// wire pads on row 1
+const pads=[[5,"G","gnd"],[6,"3V3","pwr"],[7,"D1","wire"],[8,"D2","wire"],[10,"D7","wire"],[11,"D6","wire"],[12,"D5","wire"],[23,"G","gnd"]];
+pads.forEach(([c,n,k])=>{
+  P("circle",{cx:X(c),cy:Y(1),r:4.5,fill:C(k),stroke:C("sheet"),"stroke-width":1.5});
+  const up=(pads.findIndex(q=>q[0]===c)%2)?2.6:1.6;
+  P("line",{x1:X(c),y1:Y(0)+2,x2:X(c),y2:Y(-up)+5,stroke:C(k),"stroke-width":1,"stroke-dasharray":"2 2"});
+  lab(X(c),Y(-up),n,{"text-anchor":"middle",fill:C(k),"font-weight":600,"font-size":8.5});
+});
+lab(X(17.5),Y(-2.1),"wires to NodeMCU (underneath)",{"text-anchor":"middle",fill:C("muted"),"font-size":8});
+// legend
+const ly=Y(19)+14;
+[["wire","signal"],["pwr","3V3"],["gnd","ground"]].forEach(([c,n],i)=>{
+  const x=OX+i*95;
+  P("line",{x1:x,y1:ly,x2:x+20,y2:ly,stroke:C(c),"stroke-width":3});
+  lab(x+26,ly,n,{fill:C("muted"),"font-size":9});
+});
+})();
+
+/* ---------- Carrier board ---------- */
+(function(){
+const NS="http://www.w3.org/2000/svg";
+function mk(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const C=v=>`var(--${v})`;
+const v=document.getElementById("car");
+const Q=(t,a,x)=>mk(v,t,a,x);
+const G=14;
+const DROW=["D0","D1","D2","D3","D4","3V","G","D5","D6","D7","D8","RX","TX","G","3V"];
+const AROW=["A0","G","VV","S3","S2","S1","SC","S0","SK","G","3V","EN","RST","G","VIN"];
+const USE={1:["H1 SCL","wire"],2:["I1 SDA","wire"],5:["G1 3V3","pwr"],6:["F1 GND","gnd"],7:["M1 ▶","wire"],8:["L1 ●","wire"],9:["K1 ◀","wire"],10:["mot IN","wire"],13:["X1 + mot","gnd"],14:["mot VCC","pwr"]};
+function board(ox,oy,mirror,title){
+  const X=c=>ox+(mirror?23-c:c)*G, Y=r=>oy+(r-1)*G;
+  const lab=(x,y,t,o={})=>Q("text",Object.assign({x,y,"dominant-baseline":"middle",fill:C("ink"),"font-size":9},o),t);
+  lab(ox+11.5*G,oy-44,title,{"text-anchor":"middle","font-weight":600,"font-size":12});
+  Q("rect",{x:ox-G+2,y:oy-G+2,width:G*25-4,height:G*19-4,rx:6,fill:C("board")});
+  for(let r=1;r<=18;r++)for(let c=0;c<24;c++)Q("circle",{cx:X(c),cy:Y(r),r:2.4,fill:C("boardhole")});
+  for(let c=0;c<24;c++)lab(X(c),oy-24,String.fromCharCode(65+c),{"text-anchor":"middle",fill:C("muted"),"font-size":7.5});
+  [1,3,4,15,18].forEach(r=>lab(mirror?ox-G-14:ox+24*G-2,Y(r),String(r).padStart(2,"0"),{fill:C("muted"),"font-size":7.5,"text-anchor":mirror?"start":"start"}));
+  if(!mirror){
+    // NodeMCU body, antenna left, USB at X edge
+    Q("rect",{x:X(1)-6,y:Y(3.4),width:G*23.4,height:G*12.2,rx:5,fill:C("chip"),opacity:.93});
+    Q("rect",{x:X(1.4),y:Y(6.6),width:G*3,height:G*5.8,rx:2,fill:"#c9a14a",opacity:.55});
+    lab(X(3),Y(9.5),"ant",{"text-anchor":"middle",fill:"#1d2733","font-size":8});
+    Q("rect",{x:X(6),y:Y(6.3),width:G*6,height:G*6.4,rx:2,fill:"#9aa3ab"});
+    lab(X(9),Y(9.5),"ESP-12E",{"text-anchor":"middle",fill:"#1d2733","font-size":8});
+    Q("rect",{x:X(22.4),y:Y(8.3),width:G*1.9,height:G*2.4,rx:2,fill:"#c6ccd2"});
+    lab(X(20.6),Y(9.5),"USB",{"text-anchor":"middle",fill:"#cfd6dc","font-size":8});
+  }
+  for(let i=0;i<15;i++){
+    const c=5+i;
+    const u=USE[i];
+    Q("rect",{x:X(c)-4,y:Y(4)-4,width:8,height:8,fill:u?"#e3c35a":"#7d858c"});
+    Q("rect",{x:X(c)-4,y:Y(15)-4,width:8,height:8,fill:"#7d858c"});
+    if(!mirror){
+      lab(X(c),Y(5),DROW[i],{"text-anchor":"middle",fill:u?"#f2f5f7":"#8d969e","font-size":7});
+      lab(X(c),Y(14),AROW[i],{"text-anchor":"middle",fill:"#8d969e","font-size":6.5});
+    }
+    if(u){
+      const k=u[1];
+      Q("line",{x1:X(c),y1:Y(3),x2:X(c),y2:Y(4),stroke:C(k),"stroke-width":4,"stroke-linecap":"round"});
+      Q("circle",{cx:X(c),cy:Y(3),r:4.6,fill:C(k),stroke:C("sheet"),"stroke-width":1.2});
+      if(i===13){Q("line",{x1:X(c),y1:Y(2),x2:X(c),y2:Y(3),stroke:C(k),"stroke-width":4,"stroke-linecap":"round"});Q("circle",{cx:X(c),cy:Y(2),r:4.6,fill:C(k),stroke:C("sheet"),"stroke-width":1.2});}
+      if(mirror){
+        // lead labels fan out below the board
+        lab(X(c),Y(1)-0,"",{});
+      }
+    }
+  }
+  if(mirror){
+    Object.entries(USE).forEach(([i,[t,k]])=>{
+      const c=5+ +i, x=X(c)+3, y=Y(5.2);
+      Q("text",{x,y,transform:`rotate(90 ${x} ${y})`,fill:C(k),"font-size":9,"font-weight":600,"dominant-baseline":"middle"},t);
+    });
+  }
+}
+board(30,70,false,"NodeMCU side (component face)");
+board(500,70,true,"Solder side (mirrored: X on the left)");
+
+// stack side view
+const st=document.getElementById("stack");
+const S=(t,a,x)=>mk(st,t,a,x);
+const t=(x,y,s,o={})=>S("text",Object.assign({x,y,"dominant-baseline":"middle",fill:C("ink"),"font-size":10},o),s);
+S("rect",{x:60,y:30,width:220,height:10,fill:C("chip")}); t(290,35,"OLED + buttons");
+S("rect",{x:20,y:44,width:300,height:6,fill:C("board")}); t(330,47,"display board");
+S("rect",{x:24,y:51,width:292,height:4,fill:"#9aa3ab",opacity:.7}); t(330,58,"solder joints, taped",{fill:C("muted"),"font-size":9});
+[[30,""],[310,""]].forEach(([x])=>{S("rect",{x:x-3,y:50,width:6,height:46,fill:"#b9bfc5"});});
+t(44,73,"leads in a zigzag, ≈4 cm",{fill:C("muted"),"font-size":9});
+S("polyline",{points:"190,60 210,86 230,60 250,86 270,60 290,86",fill:"none",stroke:C("wire"),"stroke-width":1.6});
+S("rect",{x:24,y:91,width:292,height:4,fill:"#9aa3ab",opacity:.7});
+S("rect",{x:20,y:96,width:300,height:6,fill:C("board")}); t(330,99,"carrier board");
+S("rect",{x:60,y:102,width:200,height:10,fill:"#3a3f46"}); t(170,107,"female headers",{"text-anchor":"middle",fill:"#cfd6dc","font-size":8});
+S("rect",{x:40,y:112,width:250,height:14,fill:C("chip")}); t(165,119,"NodeMCU (face down)",{"text-anchor":"middle",fill:"#cfd6dc","font-size":9});
+S("rect",{x:290,y:114,width:18,height:10,fill:"#c6ccd2"}); t(330,119,"USB at the edge");
+t(30,150,"M3 standoffs (10–12 mm) through the 4 corner holes",{fill:C("muted"),"font-size":9.5});
+t(30,168,"Total thickness ≈ 30 mm",{fill:C("muted"),"font-size":9.5});
+})();
+</script>
