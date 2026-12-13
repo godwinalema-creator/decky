@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decky USB wiring and code</title>
+<meta name="claude:search" content="Wiring schematic and Arduino test code for Decky Pocket, a NodeMCU ESP8266 desk device with a small OLED screen, three buttons and a vibration motor, powered by USB only. Shows every wire, where each lands on the board, the full sketch with a copy button, upload steps and a fault table. Looks like an engineering drawing sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#f3f4f1,#12171d);--sheet:light-dark(#fbfbf9,#171d24);--ink:light-dark(#1d2733,#e4e8ec);--muted:light-dark(#56616d,#97a2ad);--rule:light-dark(#d5d9d6,#2c353f);
+--new:light-dark(#a9551d,#e99a5f);--sig:light-dark(#23588c,#7db2e6);--pwr:light-dark(#b52f2f,#f08080);--off:light-dark(#8a949d,#6b7680)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:36px 16px 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:70ch}header p{color:var(--muted);font-size:17px;margin:10px 0 0}
+.scroll{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:6px}
+svg{display:block;width:100%;height:auto}svg text{font-family:"IBM Plex Mono",monospace;fill:var(--ink)}
+figure{margin:0}figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+ol{margin:0;padding-left:22px;max-width:74ch}li{margin-bottom:10px}
+code,pre{font-family:"IBM Plex Mono",monospace}code{font-size:.92em;overflow-wrap:anywhere}
+pre{margin:0;padding:16px;overflow:auto;font-size:13.5px;line-height:1.5;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;tab-size:2}
+#code{max-height:560px}pre code{font-size:inherit;overflow-wrap:normal}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+button{font:600 16px "IBM Plex Sans",system-ui,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--sig);color:var(--paper);cursor:pointer}
+button:focus-visible,pre:focus-visible{outline:3px solid var(--new);outline-offset:2px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--muted);font-weight:500;font-size:14px}
+.stop{border:2px solid var(--pwr);border-radius:6px;padding:14px 18px}.stop p{margin:4px 0 0}
+</style></head><body><main>
+<header><h1>Decky USB wiring and code</h1>
+<p>Rev F for the Pocket (NodeMCU LoLin V3). Only the screen, three buttons and motor, powered by the USB cable. No charger, booster, switch or amplifier.</p></header>
+
+<section><h2>The whole circuit</h2>
+<figure><div class="scroll"><svg id="a" viewBox="0 0 1080 560" style="min-width:860px" role="img" aria-label="Screen to D1, D2, 3V and G. Left, middle and right buttons to D7, D6 and D5, with their other legs to G. Motor IN to D8, VCC to 3V, GND to G. Power comes from the USB port."></svg></div>
+<figcaption>Blue carries signals, red is 3V power, white or black is ground. All G pins are the same connection, and so are all 3V pins.</figcaption></figure></section>
+
+<div class="stop"><strong>Leave the loose battery and speaker off</strong>
+<p>Without a charger and booster, the battery has no safe way to connect. Keep its two bare ends taped separately, and never wire it to 3V, VIN or a D pin. The speaker needs a resistor or an amplifier, so it waits too.</p></div>
+
+<section><h2>Where the wires land</h2>
+<p>Solder side facing you, USB end on the right. This is the pin row nearer the middle of your board. Check the printed names before soldering.</p>
+<figure><div class="scroll"><svg id="b" viewBox="0 0 1000 170" style="min-width:860px" role="img" aria-label="Pin row with D1, D2, D5, D6, D7, D8, 3V and G marked as used"></svg></div>
+<figcaption>If your wires already match, there is nothing to solder. D0, D3, D4, RX and TX stay empty.</figcaption></figure></section>
+
+<section><div class="bar"><h2 style="margin:0">Test code</h2><button id="copy" type="button">Copy code</button></div>
+<p>Left gives a short buzz, middle a long one, right a double. The screen names the button you pressed. It needs no Wi-Fi and no Mac app.</p>
+<pre id="code" tabindex="0" aria-label="Arduino test code"><code>/*
+  Decky basic test: screen + 3 buttons + motor. USB power only.
+  Board: NodeMCU 1.0 (ESP-12E)   Serial Monitor: 115200
+  Libraries: Adafruit SSD1306, Adafruit GFX
+
+  Screen   SCL D1, SDA D2, VCC 3V, GND G
+  Buttons  left D7, middle D6, right D5, other leg to G
+  Motor    IN D8, VCC 3V, GND G
+
+  Left = short buzz, middle = long buzz, right = double buzz.
+  Two buzzes every 2 seconds at start-up = the screen was not found.
+*/
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+
+const uint8_t SDA_PIN = D2, SCL_PIN = D1, MOTOR = D8;
+const uint8_t BTN[3] = {D7, D6, D5};
+const char* NAME[3] = {"LEFT", "MIDDLE", "RIGHT"};
+
+Adafruit_SSD1306 oled(128, 32, &amp;Wire, -1);
+
+// Buzz patterns in ms: on, off, on. Zero means skip.
+const uint16_t PATTERN[3][3] = {{60, 0, 0}, {400, 0, 0}, {80, 120, 80}};
+
+bool wasDown[3];
+uint32_t changedAt[3];
+uint16_t presses[3];
+int last = -1;
+
+void buzz(const uint16_t* p) {
+  digitalWrite(MOTOR, HIGH); delay(p[0]); digitalWrite(MOTOR, LOW);
+  if (p[2]) {
+    delay(p[1]);
+    digitalWrite(MOTOR, HIGH); delay(p[2]); digitalWrite(MOTOR, LOW);
+  }
+}
+
+uint8_t findScreen() {
+  for (uint8_t address : {0x3C, 0x3D}) {
+    Wire.beginTransmission(address);
+    if (Wire.endTransmission() == 0) return address;
+  }
+  return 0;
+}
+
+void draw() {
+  oled.clearDisplay();
+  oled.setTextSize(1);
+  oled.setCursor(0, 0);
+  oled.print("DECKY TEST");
+  oled.setTextSize(2);
+  oled.setCursor(0, 11);
+  oled.print(last &lt; 0 ? "Press one" : NAME[last]);
+  oled.setTextSize(1);
+  oled.setCursor(92, 0);
+  if (last &gt;= 0) oled.printf("x%u", presses[last]);
+  for (uint8_t i = 0; i &lt; 3; i++) {          // one bar per button, filled while held
+    if (wasDown[i]) oled.fillRect(i * 44, 28, 40, 4, SSD1306_WHITE);
+    else            oled.drawRect(i * 44, 28, 40, 4, SSD1306_WHITE);
+  }
+  oled.display();
+}
+
+void setup() {
+  pinMode(MOTOR, OUTPUT);
+  digitalWrite(MOTOR, LOW);
+  for (uint8_t pin : BTN) pinMode(pin, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial.println("\nDecky basic test");
+
+  Wire.begin(SDA_PIN, SCL_PIN);
+  uint8_t address;
+  while (!(address = findScreen())) {
+    Serial.println("Screen not found. Check VCC, GND, SCL (D1) and SDA (D2).");
+    buzz(PATTERN[2]);
+    delay(2000);
+  }
+  oled.begin(SSD1306_SWITCHCAPVCC, address);
+  oled.setTextColor(SSD1306_WHITE);
+  Serial.printf("Screen found at 0x%02X\n", address);
+  draw();
+  buzz(PATTERN[0]);
+}
+
+void loop() {
+  for (uint8_t i = 0; i &lt; 3; i++) {
+    bool down = digitalRead(BTN[i]) == LOW;
+    if (down == wasDown[i] || millis() - changedAt[i] &lt; 30) continue;
+    wasDown[i] = down;
+    changedAt[i] = millis();
+    if (down) {
+      last = i;
+      presses[i]++;
+      Serial.printf("%s pressed (%u)\n", NAME[i], presses[i]);
+    }
+    draw();
+    if (down) buzz(PATTERN[i]);
+  }
+  delay(2);
+}</code></pre></section>
+
+<section><h2>Put it on the board</h2>
+<p>This replaces the Decky software on the board until you put it back. It does not erase your saved Wi-Fi or alarms.</p>
+<ol>
+<li><strong>Free the USB port.</strong> The Decky app on the Mac grabs it, so stop the app first. In Terminal:<pre><code>launchctl bootout gui/$(id -u)/local.decky</code></pre></li>
+<li><strong>Plug in with a data cable,</strong> straight into the Mac.</li>
+<li><strong>In Arduino IDE,</strong> choose the board <strong>NodeMCU 1.0 (ESP-12E Module)</strong> and the port starting <code>/dev/cu.usbserial</code> or <code>/dev/cu.wchusbserial</code>.</li>
+<li><strong>Install two libraries</strong> if they are missing: Adafruit SSD1306 and Adafruit GFX.</li>
+<li><strong>Paste the code and press Upload.</strong> The screen should show "Press one" and the motor should buzz once.</li>
+<li><strong>Afterwards,</strong> upload <code>firmware/pocket/pocket.ino</code> over USB to get normal Decky back. It already uses these same pins. Then restart the app:<pre><code>launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.decky.plist</code></pre></li></ol></section>
+
+<section><h2>If something is wrong</h2>
+<table class="f"><thead><tr><th>What you see</th><th>Check</th></tr></thead><tbody>
+<tr><td>No port on the Mac</td><td>Use a cable that moves data, not a charge-only one, and skip the hub.</td></tr>
+<tr><td>Board gets hot</td><td>Unplug it at once. Look for solder joining 3V and G.</td></tr>
+<tr><td>Two buzzes, again and again</td><td>The screen wasn't found. Check VCC and GND, then swap SCL and SDA if needed.</td></tr>
+<tr><td>A button does nothing</td><td>Its other leg must reach G. On a four-leg button, use two diagonal legs.</td></tr>
+<tr><td>A bar stays filled</td><td>That button's pin is touching G, or the button is turned the wrong way.</td></tr>
+<tr><td>Screen works, no buzz</td><td>Check motor IN on D8, then its VCC and GND.</td></tr>
+<tr><td>Board won't start or upload</td><td>Take motor IN off D8 and try again. D8 must be low at start-up.</td></tr>
+</tbody></table></section>
+
+<section><h2>Using it away from the Mac</h2>
+<p>Plug the same USB port into a phone charger or a power bank. Some power banks switch off by themselves because Decky uses so little power. If yours does, use a charger.</p></section>
+</main>
+<script>{
+const INK='var(--ink)',NEW='var(--new)',SIG='var(--sig)',P='var(--pwr)',OFF='var(--off)';
+const mk=()=>{let o='';const d={
+L:(p,c=INK)=>{o+=`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`},
+T:(x,y,t,a='start',c=INK,s=15,b=400)=>{o+=`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${b}" style="fill:${c}">${t}</text>`},
+R:(x,y,w,h,c=INK,f='none',r=5)=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${c}" stroke-width="2.4"/>`},
+O:(x,y,c=INK)=>{o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/>`},
+out:()=>o};return d};
+const put=(id,d)=>document.getElementById(id).innerHTML=d.out();
+
+{const d=mk();
+// board
+d.R(420,50,230,440);d.T(535,255,'NodeMCU','middle',INK,19,600);d.T(535,278,'LoLin V3','middle','var(--muted)',14);
+d.R(495,490,80,28,NEW);d.T(535,542,'USB: the only power','middle',NEW,15,600);
+// screen
+d.R(40,90,220,190,NEW);d.R(58,150,110,58,OFF);d.T(113,184,'128 x 32','middle','var(--muted)',13);d.T(58,125,'Screen','start',NEW,17,600);
+[['SCL','D1',120,SIG],['SDA','D2',160,SIG],['VCC','3V',210,P],['GND','G',250,INK]].forEach(([a,b,y,c])=>{d.T(250,y+5,a,'end');d.L(`260,${y} 420,${y}`,c);d.T(430,y+5,b,'start',INK,15,600)});
+// buttons
+[['Left','D7',90],['Middle','D6',160],['Right','D5',230]].forEach(([n,p,y])=>{
+d.T(640,y+5,p,'end',INK,15,600);d.L(`650,${y} 775,${y}`,SIG);d.O(780,y,NEW);d.O(850,y,NEW);
+d.L(`778,${y-14} 852,${y-14}`,NEW);d.L(`815,${y-14} 815,${y-27}`,NEW);d.L(`801,${y-27} 829,${y-27}`,NEW);
+d.T(815,y+24,n,'middle',NEW,15,600);d.L(`855,${y} 960,${y}`);if(y>90)d.O(960,y)});
+d.L('960,90 960,295 650,295');d.T(640,300,'G','end',INK,15,600);
+// motor
+d.R(800,345,220,150,NEW);d.T(1005,425,'Motor','end',NEW,17,600);d.T(1005,445,'module','end','var(--muted)',14);
+[['IN','D8',375,SIG],['VCC','3V',420,P],['GND','G',465,INK]].forEach(([a,b,y,c])=>{d.T(640,y+5,b,'end',INK,15,600);d.L(`650,${y} 800,${y}`,c);d.T(812,y+5,a)});
+put('a',d)}
+
+{const d=mk();d.R(60,66,850,64,OFF);d.R(922,72,52,52,OFF);d.T(948,103,'USB','middle','var(--muted)',13);
+const use={1:['SCL',SIG],2:['SDA',SIG],5:['3V',P],6:['ground',INK],7:['right',SIG],8:['middle',SIG],9:['left',SIG],10:['motor',SIG],13:['ground',INK],14:['3V',P]};
+'D0 D1 D2 D3 D4 3V G D5 D6 D7 D8 RX TX G 3V'.split(' ').forEach((n,i)=>{const x=92+i*56,u=use[i];d.R(x-9,89,18,18,u?u[1]:OFF,u?u[1]:'none',2);d.T(x,152,n,'middle',u?INK:'var(--muted)',15,u?600:400);if(u){d.L(`${x},89 ${x},46`,u[1]);d.T(x,36,u[0],'middle',u[1],13,600)}});
+put('b',d)}
+
+const btn=document.getElementById('copy'),code=document.querySelector('#code code');
+btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code.textContent);btn.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(code);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected, press Cmd+C'}setTimeout(()=>btn.textContent='Copy code',2500)});
+}</script></body></html>
