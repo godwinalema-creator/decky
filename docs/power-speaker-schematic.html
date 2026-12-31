@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decky battery and speaker wiring</title>
+<meta name="claude:search" content="Wiring schematic for adding a small LiPo battery and a micro speaker to Decky Pocket, a NodeMCU ESP8266 desk device. Shows a quick speaker test, the full circuit with charger, booster and amplifier, where each lead lands on the board, and the build order. Looks like an engineering drawing sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#f3f4f1,#12171d);--sheet:light-dark(#fbfbf9,#171d24);--ink:light-dark(#1d2733,#e4e8ec);--muted:light-dark(#56616d,#97a2ad);--rule:light-dark(#d5d9d6,#2c353f);
+--new:light-dark(#a9551d,#e99a5f);--sig:light-dark(#23588c,#7db2e6);--pwr:light-dark(#b52f2f,#f08080);--off:light-dark(#8a949d,#6b7680)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:36px 16px 64px;display:grid;gap:44px}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:70ch}header p{color:var(--muted);font-size:17px;margin-top:10px}
+.scroll{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:6px}
+svg{display:block;width:100%;height:auto}svg text{font-family:"IBM Plex Mono",monospace;fill:var(--ink)}
+figure{margin:0}figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+ol{margin:0;padding-left:22px;max-width:74ch}li{margin-bottom:10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--muted);font-weight:500;font-size:14px}
+.stop{border:2px solid var(--pwr);border-radius:6px;padding:14px 18px}.stop ul{margin:6px 0 0;padding-left:20px}.stop li{margin-bottom:6px}
+</style></head><body><main>
+<header><h1>Decky battery and speaker wiring</h1>
+<p>Rev E draft for the Pocket (NodeMCU LoLin V3). Sheet 1 tests your speaker. Sheet 2 is the finished circuit. Sheet 3 shows where the leads land.</p></header>
+
+<div class="stop"><strong>Before any power</strong><ul>
+<li>Tape the battery's two bare wire ends separately now. If they touch, the battery can overheat or catch fire.</li>
+<li>Never connect the battery straight to the NodeMCU's 3V, VIN or any D pin.</li>
+<li>Press nothing into the battery and don't bend it. If it feels puffy, don't charge it: replace it.</li></ul></div>
+
+<section><h2>Sheet 1: test the speaker</h2>
+<p>Unplug Decky and take the buzzer's + wire off D0 first. Power Decky from USB, not the battery. Beeps will be quiet; that is normal.</p>
+<figure><div class="scroll"><svg id="a" viewBox="0 0 900 230" style="min-width:640px" role="img" aria-label="D0 goes through a 330 ohm resistor to the speaker's red wire; the speaker's black wire goes to G"></svg></div>
+<figcaption>The resistor keeps the pin's current to about 10 mA. Without it the speaker would pull far more than the pin can give.</figcaption></figure></section>
+
+<section><h2>Sheet 2: the full circuit</h2>
+<p>Orange is new or moved. Grey is already on your board and stays as it is. Every ground symbol is the same wire: join them all.</p>
+<figure><div class="scroll"><svg id="b" viewBox="0 0 1260 790" style="min-width:980px" role="img" aria-label="Battery to charger to switch to 5 volt booster to NodeMCU VIN and amplifier; amplifier driven by RX, D4 and D8; motor moved to D0"></svg></div>
+<figcaption>The speaker connects only to the amplifier's + and −. Neither speaker wire ever goes to ground.</figcaption></figure></section>
+
+<section><h2>Sheet 3: where the leads land</h2>
+<p>Solder side facing you, USB end on the right, the same view as your last hookup drawing. Check the printed pin names before soldering.</p>
+<figure><div class="scroll"><svg id="c" viewBox="0 0 1000 300" style="min-width:860px" role="img" aria-label="NodeMCU pin rows with A0, VIN, D0, D4, D8 and RX marked as the new connections"></svg></div></figure></section>
+
+<section><h2>Build order</h2><ol>
+<li><strong>Charger:</strong> before connecting the battery, swap the TP4056's charge resistor (usually marked 122, next to the chip) for <strong>10k</strong>. That drops charging from 1 A to about 0.12 A.</li>
+<li><strong>Battery:</strong> red to B+, black to B−. One wire at a time, the other still taped.</li>
+<li><strong>Booster alone:</strong> connect the switch and MT3608 with nothing on its output. Turn its screw until the meter reads <strong>5.0 V</strong>. It can take many turns.</li>
+<li><strong>Power Decky:</strong> switch off, add VIN, ground and the 470 µF capacitor (stripe to ground). Switch on. The screen should start.</li>
+<li><strong>Battery reading:</strong> add the 220k resistor from the switch output to A0.</li>
+<li><strong>Move the motor:</strong> remove the buzzer, then move motor IN from D8 to D0. Do this only with the new firmware ready.</li>
+<li><strong>Amplifier and speaker last:</strong> start at low volume.</li></ol></section>
+
+<section><h2>Daily use</h2><ol>
+<li><strong>Charge with Decky switched off.</strong> The gentle charge rate is about what Decky uses while on.</li>
+<li><strong>Switch the battery off before plugging USB into the NodeMCU.</strong> Decky and its speaker still work from that USB.</li>
+<li><strong>Update over Wi-Fi as usual.</strong> RX now carries sound, so the USB data link to the Mac goes away. USB flashing still works.</li></ol></section>
+
+<section><h2>Parts to get</h2><div class="stack"><table><thead><tr><th>Part</th><th>Qty</th><th>Why</th></tr></thead><tbody>
+<tr><td>TP4056 USB-C with protection</td><td>1</td><td>Must have OUT+ and OUT− as well as B+ and B−</td></tr>
+<tr><td>MT3608 booster</td><td>1</td><td>Battery voltage up to 5 V</td></tr>
+<tr><td>MAX98357A amplifier</td><td>1</td><td>Drives the speaker</td></tr>
+<tr><td>Slide switch</td><td>1</td><td>On and off</td></tr>
+<tr><td>470 µF capacitor, 10 V or more</td><td>1</td><td>Covers Wi-Fi power spikes</td></tr>
+<tr><td>Resistors 330 Ω, 220k, 10k</td><td>1 each</td><td>Speaker test, battery reading, charge rate (10k is a tiny surface-mount one)</td></tr>
+</tbody></table></div></section>
+
+<section><h2>What I estimated from the photos</h2>
+<p>Neither part shows a readable rating. From its size next to the speaker, the battery looks like roughly 100 to 250 mAh, which would run Decky for <strong>about 1 hour</strong>, perhaps a little more. The speaker looks like an 8 Ω phone-type part of about 0.5 to 1 W. Measure the speaker with a meter: about 7 to 8 Ω fits this drawing. Below 4 Ω, don't connect it.</p>
+<p>For most of a day away from USB, swap in a 1000 mAh or larger protected 3.7 V LiPo. The wiring stays the same.</p></section>
+</main>
+<script>{
+const INK='var(--ink)',NEW='var(--new)',SIG='var(--sig)',P='var(--pwr)',OFF='var(--off)';
+const mk=()=>{let o='';const d={
+L:(p,c=INK,w=2.2)=>{o+=`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`},
+T:(x,y,t,a='start',c=INK,s=14,b=400)=>{o+=`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${b}" style="fill:${c}">${t}</text>`},
+B:(x,y,w,h,t,s,c=INK)=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="none" stroke="${c}" stroke-width="2.2"/>`;d.T(x+w/2,y+h/2,t,'middle',c,16,600);if(s)d.T(x+w/2,y+h/2+18,s,'middle','var(--muted)',13)},
+G:(x,y)=>{d.L(`${x},${y} ${x},${y+12}`);d.L(`${x-12},${y+12} ${x+12},${y+12}`);d.L(`${x-8},${y+17} ${x+8},${y+17}`);d.L(`${x-4},${y+22} ${x+4},${y+22}`)},
+O:(x,y,c)=>{o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/>`},
+R:(x,y,w,h,c=NEW,f='none')=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}" stroke="${c}" stroke-width="2.2"/>`},
+SP:(x,y)=>{d.R(x,y,24,60);o+=`<path d="M${x+24} ${y+8}L${x+54} ${y-16}V${y+76}L${x+24} ${y+52}" fill="none" stroke="${NEW}" stroke-width="2.2"/>`},
+out:()=>o};return d};
+const put=(id,d)=>document.getElementById(id).innerHTML=d.out();
+
+{const d=mk();d.B(40,40,190,150,'NodeMCU','USB powered');
+d.T(220,80,'D0','end',INK,14,600);d.T(220,160,'G','end',INK,14,600);
+d.L('230,75 360,75',SIG);d.R(360,63,80,24);d.T(400,48,'330 Ω','middle',NEW,15,600);
+d.L('440,75 640,75 640,100 680,100',P);d.T(560,66,'red','middle',P);
+d.L('230,155 640,155 640,130 680,130');d.T(560,176,'black','middle');
+d.SP(680,85);d.T(750,120,'Speaker','start',NEW,16,600);put('a',d)}
+
+{const d=mk();
+// battery
+d.R(40,70,100,130,NEW);d.R(75,60,30,10,NEW);d.T(90,130,'Battery','middle',NEW,16,600);d.T(90,150,'3.7V LiPo','middle','var(--muted)',13);
+d.L('140,100 230,100',P);d.T(185,91,'red','middle',P);d.L('140,170 230,170');d.T(185,190,'black','middle');
+d.B(230,60,160,140,'TP4056','charger',NEW);d.T(310,82,'USB-C','middle','var(--muted)',13);
+d.T(238,105,'B+');d.T(238,175,'B−');d.T(382,105,'OUT+','end');d.T(382,175,'OUT−','end');
+d.L('390,170 415,170');d.G(415,170);
+d.L('390,100 445,100',P);d.O(445,100,NEW);d.L('445,100 492,78',NEW,3);d.O(495,100,NEW);d.T(470,62,'Switch','middle',NEW,15,600);
+d.L('495,100 620,100',P);d.O(545,100,P);
+// booster
+d.B(620,60,160,140,'MT3608','set to 5.0V',NEW);d.T(628,105,'IN+');d.T(628,175,'IN−');d.T(772,105,'OUT+','end');d.T(772,175,'OUT−','end');
+d.L('620,170 598,170');d.G(598,170);d.L('780,170 805,170');d.G(805,170);
+d.L('780,100 850,100 850,265',P);d.T(862,180,'+5V','start',P,16,600);
+d.L('640,265 1150,265',P);d.O(850,265,P);
+// sense
+d.L('545,100 545,190',SIG);d.R(533,190,24,70);d.L('545,260 545,350',SIG);d.T(522,222,'220k','end',NEW,15,600);d.T(522,240,'reads battery','end','var(--muted)',13);
+// node
+d.B(460,350,230,340,'NodeMCU','LoLin V3');d.T(545,370,'A0','middle',INK,14,600);d.T(640,370,'VIN','middle',INK,14,600);
+d.L('640,265 640,350',P);d.T(575,681,'G','middle',INK,14,600);d.L('575,690 575,700');d.G(575,700);
+[['RX',420,'DIN'],['D4',465,'LRC'],['D8',510,'BCLK']].forEach(([a,y,b])=>{d.T(682,y+5,a,'end',INK,14,600);d.L(`690,${y} 900,${y}`,SIG);d.T(908,y+5,b)});
+d.T(795,410,'sound','middle','var(--muted)',13);
+// amp
+d.B(900,350,170,220,'','',NEW);d.T(1005,460,'MAX98357A','middle',NEW,15,600);d.T(1005,480,'amplifier','middle','var(--muted)',13);
+d.T(940,370,'VIN','middle');d.T(1030,370,'GAIN','middle');d.L('940,265 940,350',P);d.L('1030,265 1030,350',P);d.O(940,265,P);d.O(1030,265,P);
+d.T(908,550,'SD: leave empty','start','var(--muted)',12);d.L('1050,570 1050,580');d.G(1050,580);d.T(1050,562,'GND','middle',INK,12);
+// cap
+d.L('1150,265 1150,295',P);d.L('1130,295 1170,295',NEW,3);d.L('1130,305 1170,305',NEW,3);d.L('1150,305 1150,325');d.G(1150,325);d.T(1178,297,'470µF','start',NEW,14,600);d.T(1122,292,'+','end');
+// speaker
+d.T(1062,425,'+','end');d.T(1062,515,'−','end');d.L('1070,420 1110,420 1110,452 1150,452',P);d.L('1070,510 1110,510 1110,482 1150,482');d.SP(1150,437);d.T(1178,540,'Speaker','middle',NEW,15,600);
+// motor
+d.T(682,625,'D0','end',INK,14,600);d.L('690,620 800,620 800,680 900,680',NEW);d.T(745,611,'moved from D8','middle',NEW,12);
+d.B(900,640,170,90,'Motor','module',NEW);d.T(908,685,'IN');d.T(1062,670,'VCC','end',INK,12);d.T(1062,715,'GND','end',INK,12);d.L('1070,665 1115,665',P);d.T(1122,670,'3V on NodeMCU','start',P,13);d.L('1070,710 1095,710');d.G(1095,710);
+// existing
+d.B(110,390,190,90,'OLED','already wired',OFF);d.B(110,530,190,130,'3 buttons','already wired',OFF);
+[['D1',415],['D2',455],['D7',555],['D6',595],['D5',635]].forEach(([a,y])=>{d.T(468,y+5,a,'start',INK,14,600);d.L(`300,${y} 460,${y}`,OFF)});
+put('b',d)}
+
+{const d=mk();d.R(60,50,860,200,OFF);d.B(920,105,50,90,'USB');
+const row=(names,y,hot,up)=>names.forEach((n,i)=>{const x=100+i*56,h=hot[i];d.R(x-9,y-9,18,18,h?NEW:OFF,h?NEW:'none');d.T(x,up?y+30:y-18,n,'middle',h?INK:'var(--muted)',14,h?600:400);if(h){d.L(`${x},${up?y-9:y+9} ${x},${up?y-42:y+42}`,NEW);d.T(x,up?y-50:y+58,h,i==14?'middle':'middle',NEW,13,600)}});
+row('A0 G VV S3 S2 S1 SC S0 SK G 3V EN RST G VIN'.split(' '),80,{0:'220k',1:'ground',14:'+5V'},1);
+row('D0 D1 D2 D3 D4 3V G D5 D6 D7 D8 RX TX G 3V'.split(' '),220,{0:'motor',4:'LRC',10:'BCLK',11:'DIN'},0);
+put('c',d)}
+}</script></body></html>
